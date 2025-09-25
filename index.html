@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Gallery - Image Gallery</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4a6cf7;
+            --secondary: #6c757d;
+            --success: #198754;
+            --danger: #dc3545;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --background: #ffffff;
+            --text: #333333;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --header-bg: rgba(255, 255, 255, 0.95);
+            --footer-bg: rgba(255, 255, 255, 0.95);
+            --transition: all 0.3s ease;
+        }
+
+        .dark-theme {
+            --primary: #5d78ff;
+            --secondary: #8c95a3;
+            --light: #343a40;
+            --dark: #f8f9fa;
+            --background: #1a1a1a;
+            --text: #e0e0e0;
+            --card-bg: rgba(33, 37, 41, 0.8);
+            --header-bg: rgba(26, 26, 26, 0.9);
+            --footer-bg: rgba(26, 26, 26, 0.9);
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+            transition: var(--transition);
+            overflow-x: hidden;
+            line-height: 1.6;
+            padding-bottom: 70px;
+        }
+
+        .animated-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(-45deg, #ffffff, #f8f9fa, #e9ecef, #dee2e6);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            opacity: 0.8;
+        }
+
+        .dark-theme .animated-background {
+            background: linear-gradient(-45deg, #1a1a1a, #2d2d2d, #3a3a3a, #4a4a4a);
+            opacity: 1;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .floating-element {
+            position: absolute;
+            background: rgba(74, 108, 247, 0.05);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .dark-theme .floating-element {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        header {
+            background: var(--header-bg);
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        #profile-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        #profile-img:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(74, 108, 247, 0.3);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-menu li a {
+            color: var(--text);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .nav-menu li a:hover,
+        .nav-menu li a.active {
+            background: rgba(74, 108, 247, 0.1);
+            color: var(--primary);
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text);
+            background: rgba(108, 117, 125, 0.1);
+        }
+
+        .btn:hover {
+            background: rgba(74, 108, 247, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .page-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        .welcome-section {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .welcome-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .welcome-section p {
+            font-size: 1.2rem;
+            color: var(--secondary);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .upload-container {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            margin-bottom: 2rem;
+            transition: var(--transition);
+        }
+
+        .upload-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .upload-btn {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: linear-gradient(to right, var(--primary), #6c5ce7);
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            border: none;
+            margin-top: 1rem;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(74, 108, 247, 0.3);
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: var(--transition);
+            animation: fadeIn 0.5s ease;
+            cursor: pointer;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .image-info {
+            padding: 1rem;
+        }
+
+        .image-info h3 {
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .image-info p {
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--danger);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            z-index: 10;
+        }
+
+        .delete-btn:hover {
+            transform: scale(1.1);
+            background: #bd2130;
+        }
+
+        .profile-footer {
+            background: var(--card-bg);
+            padding: 3rem 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            margin: 4rem auto 2rem;
+            max-width: 800px;
+            transition: var(--transition);
+            border: 2px solid var(--primary);
+        }
+
+        .profile-footer:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .profile-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-content img {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--primary);
+            transition: var(--transition);
+        }
+
+        .profile-content img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(74, 108, 247, 0.3);
+        }
+
+        .profile-footer h3 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .profile-footer .title {
+            font-size: 1.3rem;
+            color: var(--secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-footer p {
+            font-size: 1.2rem;
+            color: var(--text);
+            line-height: 1.8;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        footer {
+            background: var(--footer-bg);
+            text-align: center;
+            padding: 2rem;
+            margin-top: 4rem;
+            backdrop-filter: blur(10px);
+            position: relative;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .creator {
+            margin-top: 1rem;
+            font-size: 1.1rem;
+            color: var(--secondary);
+        }
+
+        .creator strong {
+            color: var(--primary);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: var(--success);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 5px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(-150%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            margin: auto;
+            display: block;
+            width: 90%;
+            max-width: 1200px;
+            max-height: 90vh;
+            object-fit: contain;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 10px;
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.5);
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+        }
+
+        .close {
+            position: absolute;
+            top: 20px;
+            right: 35px;
+            color: #ffffff;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            z-index: 1001;
+        }
+
+        .close:hover {
+            color: var(--danger);
+            transform: scale(1.1);
+        }
+
+        .name-input-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .name-input-content {
+            background-color: var(--card-bg);
+            margin: 15% auto;
+            padding: 2rem;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .name-input-content h3 {
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            background: var(--background);
+            color: var(--text);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 5px rgba(74, 108, 247, 0.3);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+
+        .modal-btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .modal-btn-primary:hover {
+            background: #3a56d5;
+            transform: translateY(-2px);
+        }
+
+        .modal-btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .modal-btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            
+            .profile-footer {
+                padding: 2rem 1rem;
+            }
+            
+            .profile-content img {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .profile-footer h3 {
+                font-size: 1.8rem;
+            }
+            
+            .modal-content {
+                width: 95%;
+            }
+            
+            .name-input-content {
+                width: 95%;
+                margin: 20% auto;
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="animated-background"></div>
+    
+    <div class="floating-element" style="width: 80px; height: 80px; top: 10%; left: 5%;"></div>
+    <div class="floating-element" style="width: 120px; height: 120px; top: 70%; left: 80%;"></div>
+    <div class="floating-element" style="width: 60px; height: 60px; top: 40%; left: 90%;"></div>
+    
+    <header>
+        <div class="profile-section">
+            <img src="https://lh3.googleusercontent.com/a/ACg8ocLqTn_wgifYWICSaOwXlG-RmsCjUfL23YaWT_89gZ1ZCnWNWiE=s360-c-no" alt="Your Profile Picture" id="profile-img">
+            <div class="logo">
+                <a href="#" onclick="location.reload(); return false;" style="text-decoration: none; display: flex; align-items: center; gap: 10px;">
+                    <h1 data-ar="معرض صوري" data-en="My Gallery">My Gallery</h1>
+                    <i class="fas fa-camera"></i>
+                </a>
+            </div>
+        </div>
+        
+        <ul class="nav-menu">
+            <li><a href="#" class="nav-link active" data-section="home" data-ar="الصفحة الرئيسية" data-en="Home">Home</a></li>
+            <li><a href="#" class="nav-link" data-section="gallery" data-ar="المعرض" data-en="Gallery">Gallery</a></li>
+        </ul>
+        
+        <div class="controls">
+            <button class="btn" id="lang-toggle">
+                <i class="fas fa-language"></i>
+                <span>AR</span>
+            </button>
+            <button class="btn" id="theme-toggle">
+                <i class="fas fa-moon"></i>
+                <span data-ar="الوضع الليلي" data-en="Dark Mode">Dark Mode</span>
+            </button>
+        </div>
+    </header>
+    
+    <div class="container">
+        <section id="home" class="page-section active">
+            <div class="welcome-section">
+                <h2 data-ar="مرحباً بك في معرض الصور" data-en="Welcome to My Gallery">Welcome to My Gallery</h2>
+                <p data-ar="استعرض أجمل الصور من المعرض" data-en="Browse the best images from the gallery">Browse the best images from the gallery</p>
+            </div>
+            
+            <div class="gallery" id="home-gallery">
+                <!-- Images will appear here -->
+            </div>
+        </section>
+        
+        <section id="gallery" class="page-section">
+            <div class="welcome-section">
+                <h2 data-ar="معرض الصور" data-en="Image Gallery">Image Gallery</h2>
+                <p data-ar="ارفع صورك الجديدة وشاركها مع العالم" data-en="Upload your new images and share them with the world">Upload your new images and share them with the world</p>
+            </div>
+            
+            <div class="upload-container">
+                <h3 data-ar="ارفع صورك الجديدة" data-en="Upload Your New Images">Upload Your New Images</h3>
+                <p data-ar="اختر صوراً من جهازك لرفعها إلى المعرض" data-en="Choose images from your device to upload to the gallery">Choose images from your device to upload to the gallery</p>
+                <input type="file" id="file-input" accept="image/*" multiple style="display: none;">
+                <button class="upload-btn" id="upload-btn">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span data-ar="اختر الصور" data-en="Choose Images">Choose Images</span>
+                </button>
+            </div>
+            
+            <div class="gallery" id="image-gallery">
+                <!-- Images will appear here -->
+            </div>
+        </section>
+        
+        <div class="profile-footer">
+            <div class="profile-content">
+                <img src="https://lh3.googleusercontent.com/a/ACg8ocLqTn_wgifYWICSaOwXlG-RmsCjUfL23YaWT_89gZ1ZCnWNWiE=s360-c-no" alt="Your Profile Picture">
+                <h3 data-ar="إسلام زحزوح" data-en="Islam Zahzouh">Islam Zahzouh</h3>
+                <div class="title" data-ar="مطور ومصمم مواقع" data-en="Web Developer & Designer">Web Developer & Designer</div>
+            </div>
+            <p data-ar="مرحباً! أنا إسلام، مطور ومصمم مواقع إلكترونية شغوف بالتقنية والإبداع. أحول الأفكار إلى تجارب رقمية مذهلة تساعد الناس على التواصل والتفاعل. خبرتي تركز على تطوير واجهات مستخدم جذابة وسهلة الاستخدام." data-en="Hello! I'm Islam, a passionate web developer and designer. I transform ideas into amazing digital experiences that help people communicate and interact. My expertise focuses on developing attractive and user-friendly interfaces.">Hello! I'm Islam, a passionate web developer and designer. I transform ideas into amazing digital experiences that help people communicate and interact. My expertise focuses on developing attractive and user-friendly interfaces.</p>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="creator">
+            <span data-ar="صممه" data-en="Designed by">Designed by</span> <strong>Islam</strong>
+        </div>
+    </footer>
+    
+    <div class="notification" id="notification"></div>
+    
+    <div id="imageModal" class="modal">
+        <span class="close">&times;</span>
+        <img class="modal-content" id="modalImage">
+    </div>
+    
+    <div id="nameInputModal" class="name-input-modal">
+        <div class="name-input-content">
+            <h3 data-ar="أدخل اسم الصورة" data-en="Enter Image Name">Enter Image Name</h3>
+            <div class="form-group">
+                <label for="imageName" data-ar="اسم الصورة:" data-en="Image Name:">Image Name:</label>
+                <input type="text" id="imageName" placeholder="" />
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-primary" id="confirmName" data-ar="تأكيد" data-en="Confirm">Confirm</button>
+                <button class="modal-btn modal-btn-secondary" id="cancelName" data-ar="إلغاء" data-en="Cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // DOM elements
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('.page-section');
+        const themeToggle = document.getElementById('theme-toggle');
+        const langToggle = document.getElementById('lang-toggle');
+        const uploadBtn = document.getElementById('upload-btn');
+        const fileInput = document.getElementById('file-input');
+        const imageGallery = document.getElementById('image-gallery');
+        const homeGallery = document.getElementById('home-gallery');
+        const notification = document.getElementById('notification');
+        const modal = document.getElementById('imageModal');
+        const modalImage = document.getElementById('modalImage');
+        const closeModal = document.querySelector('.close');
+        
+        // Name input modal elements
+        const nameInputModal = document.getElementById('nameInputModal');
+        const imageNameInput = document.getElementById('imageName');
+        const confirmNameBtn = document.getElementById('confirmName');
+        const cancelNameBtn = document.getElementById('cancelName');
+        
+        // Variables
+        let currentLang = 'en'; // Default language is English
+        let currentFile = null;
+        let currentFileReader = null;
+        
+        // Initialize page settings
+        document.addEventListener('DOMContentLoaded', () => {
+            // Restore saved theme
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-theme');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i><span>' + (currentLang === 'ar' ? 'الوضع النهاري' : 'Light Mode') + '</span>';
+            } else {
+                document.body.classList.remove('dark-theme');
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i><span>' + (currentLang === 'ar' ? 'الوضع الليلي' : 'Dark Mode') + '</span>';
+            }
+            
+            // Restore saved language
+            const savedLang = localStorage.getItem('lang');
+            if (savedLang) {
+                currentLang = savedLang;
+            } else {
+                // Set default language to English
+                currentLang = 'en';
+                localStorage.setItem('lang', 'en');
+            }
+            
+            // Update language button
+            langToggle.innerHTML = '<i class="fas fa-language"></i><span>' + (currentLang === 'ar' ? 'EN' : 'AR') + '</span>';
+            
+            // Update page direction and language
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            
+            // Update all text content
+            document.querySelectorAll('[data-' + currentLang + ']').forEach(element => {
+                element.textContent = element.getAttribute('data-' + currentLang);
+            });
+            
+            // Update date text in images
+            document.querySelectorAll('.upload-date-text').forEach(element => {
+                element.textContent = currentLang === 'ar' ? 'تم رفعها في: ' : 'Uploaded on: ';
+            });
+            
+            // Update theme button text
+            if (document.body.classList.contains('dark-theme')) {
+                themeToggle.querySelector('span').textContent = currentLang === 'ar' ? 'الوضع النهاري' : 'Light Mode';
+            } else {
+                themeToggle.querySelector('span').textContent = currentLang === 'ar' ? 'الوضع الليلي' : 'Dark Mode';
+            }
+            
+            // Load saved images
+            loadSavedImages();
+        });
+        
+        // Navigation between sections
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                navLinks.forEach(l => l.classList.remove('active'));
+                sections.forEach(s => s.classList.remove('active'));
+                
+                link.classList.add('active');
+                const sectionId = link.getAttribute('data-section');
+                document.getElementById(sectionId).classList.add('active');
+            });
+        });
+        
+        // Theme toggle
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-theme');
+            
+            if (document.body.classList.contains('dark-theme')) {
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i><span>' + (currentLang === 'ar' ? 'الوضع النهاري' : 'Light Mode') + '</span>';
+                localStorage.setItem('theme', 'dark'); // Save dark mode
+            } else {
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i><span>' + (currentLang === 'ar' ? 'الوضع الليلي' : 'Dark Mode') + '</span>';
+                localStorage.setItem('theme', 'light'); // Save light mode
+            }
+        });
+        
+        // Language toggle
+        langToggle.addEventListener('click', () => {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            
+            // Update language button
+            langToggle.innerHTML = '<i class="fas fa-language"></i><span>' + (currentLang === 'ar' ? 'EN' : 'AR') + '</span>';
+            
+            // Save language
+            localStorage.setItem('lang', currentLang);
+            
+            // Update page direction and language
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            
+            // Update all text content
+            document.querySelectorAll('[data-' + currentLang + ']').forEach(element => {
+                element.textContent = element.getAttribute('data-' + currentLang);
+            });
+            
+            // Update date text in images
+            document.querySelectorAll('.upload-date-text').forEach(element => {
+                element.textContent = currentLang === 'ar' ? 'تم رفعها في: ' : 'Uploaded on: ';
+            });
+            
+            // Update theme button text
+            if (document.body.classList.contains('dark-theme')) {
+                themeToggle.querySelector('span').textContent = currentLang === 'ar' ? 'الوضع النهاري' : 'Light Mode';
+            } else {
+                themeToggle.querySelector('span').textContent = currentLang === 'ar' ? 'الوضع الليلي' : 'Dark Mode';
+            }
+        });
+        
+        // Upload images
+        uploadBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+        
+        function handleFiles(files) {
+            if (files.length === 0) return;
+            
+            Array.from(files).forEach(file => {
+                if (!file.type.startsWith('image/')) {
+                    showNotification(currentLang === 'ar' ? 'يرجى اختيار ملف صورة صالح!' : 'Please choose a valid image file!', 'error');
+                    return;
+                }
+                
+                // Save current file and reader
+                currentFile = file;
+                currentFileReader = new FileReader();
+                
+                // Setup reader
+                currentFileReader.onload = function(e) {
+                    // Will be handled after name input
+                };
+                
+                // Show name input dialog
+                showNameInputDialog(file.name);
+            });
+        }
+        
+        function showNameInputDialog(defaultName) {
+            // Set default value
+            imageNameInput.value = defaultName;
+            
+            // Update texts based on current language
+            document.querySelectorAll('#nameInputModal [data-' + currentLang + ']').forEach(element => {
+                element.textContent = element.getAttribute('data-' + currentLang);
+            });
+            
+            // Update placeholder
+            imageNameInput.placeholder = currentLang === 'ar' ? 'أدخل اسمًا للصورة...' : 'Enter a name for the image...';
+            
+            // Show modal
+            nameInputModal.style.display = 'block';
+            
+            // Focus on input field
+            setTimeout(() => {
+                imageNameInput.focus();
+                imageNameInput.select();
+            }, 100);
+        }
+        
+        // Confirm name
+        confirmNameBtn.addEventListener('click', () => {
+            const imageName = imageNameInput.value.trim();
+            
+            if (imageName === '') {
+                showNotification(currentLang === 'ar' ? 'يرجى إدخال اسم للصورة!' : 'Please enter a name for the image!', 'error');
+                return;
+            }
+            
+            // Close modal
+            nameInputModal.style.display = 'none';
+            
+            // Read file and add to gallery
+            currentFileReader.onload = function(e) {
+                const imageData = {
+                    src: e.target.result,
+                    name: imageName,
+                    date: new Date().toLocaleDateString(currentLang === 'ar' ? 'ar-SA' : 'en-US')
+                };
+                
+                addImageToGallery(imageData, imageGallery);
+                addImageToGallery(imageData, homeGallery);
+                saveImageToStorage(imageData);
+                showNotification(currentLang === 'ar' ? 'تم رفع الصورة بنجاح!' : 'Image uploaded successfully!');
+            };
+            
+            currentFileReader.readAsDataURL(currentFile);
+        });
+        
+        // Cancel name input
+        cancelNameBtn.addEventListener('click', () => {
+            nameInputModal.style.display = 'none';
+            currentFile = null;
+            currentFileReader = null;
+        });
+        
+        // Enter key in input field
+        imageNameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                confirmNameBtn.click();
+            }
+        });
+        
+        // Click outside modal to close
+        window.addEventListener('click', (e) => {
+            if (e.target === nameInputModal) {
+                nameInputModal.style.display = 'none';
+                currentFile = null;
+                currentFileReader = null;
+            }
+        });
+        
+        function addImageToGallery(imageData, galleryElement) {
+            const galleryItem = document.createElement('div');
+            galleryItem.className = 'gallery-item';
+            
+            // Create card content
+            galleryItem.innerHTML = `
+                <img src="${imageData.src}" alt="${imageData.name}">
+                <div class="image-info">
+                    <h3>${imageData.name}</h3>
+                    <p><span class="upload-date-text">${currentLang === 'ar' ? 'تم رفعها في: ' : 'Uploaded on: '}</span>${imageData.date}</p>
+                </div>
+            `;
+            
+            // Add delete button if in main gallery
+            if (galleryElement.id === 'image-gallery') {
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.setAttribute('data-name', imageData.name);
+                deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
+                
+                deleteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    galleryItem.remove();
+                    removeImageFromStorage(imageData.name);
+                    removeImageFromHomeGallery(imageData.name);
+                    showNotification(currentLang === 'ar' ? 'تم حذف الصورة بنجاح!' : 'Image deleted successfully!');
+                });
+                
+                galleryItem.appendChild(deleteBtn);
+            }
+            
+            // Add click event to image
+            const img = galleryItem.querySelector('img');
+            img.addEventListener('click', () => {
+                modal.style.display = 'block';
+                modalImage.src = imageData.src;
+            });
+            
+            galleryElement.appendChild(galleryItem);
+        }
+        
+        function removeImageFromHomeGallery(imageName) {
+            const homeItems = homeGallery.querySelectorAll('.gallery-item');
+            homeItems.forEach(item => {
+                const name = item.querySelector('h3').textContent;
+                if (name === imageName) {
+                    item.remove();
+                }
+            });
+        }
+        
+        // Save images to localStorage
+        function saveImageToStorage(imageData) {
+            let savedImages = JSON.parse(localStorage.getItem('galleryImages')) || [];
+            savedImages.push(imageData);
+            localStorage.setItem('galleryImages', JSON.stringify(savedImages));
+        }
+        
+        function removeImageFromStorage(imageName) {
+            let savedImages = JSON.parse(localStorage.getItem('galleryImages')) || [];
+            savedImages = savedImages.filter(img => img.name !== imageName);
+            localStorage.setItem('galleryImages', JSON.stringify(savedImages));
+        }
+        
+        // Load saved images on startup
+        function loadSavedImages() {
+            const savedImages = JSON.parse(localStorage.getItem('galleryImages')) || [];
+            savedImages.forEach(imageData => {
+                addImageToGallery(imageData, imageGallery);
+                addImageToGallery(imageData, homeGallery);
+            });
+        }
+        
+        // Show notifications
+        function showNotification(message, type = 'success') {
+            notification.textContent = message;
+            notification.style.background = type === 'error' ? '#e74c3c' : '#2ecc71';
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Close image modal
+        closeModal.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+        
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
